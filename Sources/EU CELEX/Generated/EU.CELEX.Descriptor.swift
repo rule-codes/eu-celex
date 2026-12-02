@@ -1,4 +1,5 @@
-extension CELEX {
+public import EU
+extension EU.CELEX {
 
     public enum Descriptor: Sendable, Hashable, CaseIterable {
 
@@ -318,9 +319,9 @@ extension CELEX {
     }
 }
 
-extension CELEX.Descriptor {
+extension EU.CELEX.Descriptor {
 
-    public var sector: CELEX.Sector {
+    public var sector: EU.CELEX.Sector {
         switch self {
         case .ecscTreaty: .treaties
         case .euratomTreaty: .treaties

@@ -1,7 +1,8 @@
+public import EU
 public import ISO_3166
 public import ISO_8601
 
-extension CELEX {
+extension EU.CELEX {
 
     public enum Suffix: Sendable, Hashable {
 
@@ -13,12 +14,12 @@ extension CELEX {
     }
 }
 
-extension CELEX.Suffix {
+extension EU.CELEX.Suffix {
 
     public var text: String {
         switch self {
         case .corrigendum(let sequence):
-            "R(" + CELEX.digits(sequence, count: 2) + ")"
+            "R(" + EU.CELEX.digits(sequence, count: 2) + ")"
 
         case .consolidated(let date):
             "-" + date.basic

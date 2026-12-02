@@ -1,9 +1,10 @@
+public import EU
 import ISO_3166
 import ISO_8601
 
-extension CELEX {
+extension EU.CELEX {
 
-    public init(_ text: some StringProtocol) throws(CELEX.Error) {
+    public init(_ text: some StringProtocol) throws(EU.CELEX.Error) {
         let string = Substring(String(text))
         guard let first = string.first else {
             throw .empty
@@ -12,16 +13,16 @@ extension CELEX {
             self = try string.hasPrefix("C/") ? Self.officialJournalC(string) : Self.officialJournalCIssue(string)
             return
         }
-        guard let sector = CELEX.Sector(code: String(first)) else {
+        guard let sector = EU.CELEX.Sector(code: String(first)) else {
             throw .sector(String(first))
         }
         let yearText = string.dropFirst().prefix(4)
-        guard CELEX.isDigits(yearText, count: 4), let year = Int(yearText) else {
+        guard EU.CELEX.isDigits(yearText, count: 4), let year = Int(yearText) else {
             throw .year(String(yearText))
         }
         var body = string.dropFirst(5)
         let suffix = try Self.suffix(of: &body, in: sector, text: string)
-        guard let (descriptor, number) = CELEX.Descriptor.split(body, in: sector) else {
+        guard let (descriptor, number) = EU.CELEX.Descriptor.split(body, in: sector) else {
             throw .descriptor(String(body), sector: sector)
         }
         guard Self.isValid(number: number, in: sector == .nationalTranspositionMeasures ? sector : descriptor.sector) else {
@@ -30,20 +31,20 @@ extension CELEX {
         self.init(sector: sector, year: year, type: descriptor, number: String(number), suffix: suffix)
     }
 
-    private static func officialJournalC(_ string: Substring) throws(CELEX.Error) -> CELEX {
+    private static func officialJournalC(_ string: Substring) throws(EU.CELEX.Error) -> EU.CELEX {
         let parts = string.split(separator: "/", omittingEmptySubsequences: false)
-        guard parts.count == 3, CELEX.isDigits(parts[1], count: 4), CELEX.isDigits(parts[2], count: 5),
+        guard parts.count == 3, EU.CELEX.isDigits(parts[1], count: 4), EU.CELEX.isDigits(parts[2], count: 5),
             let year = Int(parts[1])
         else {
             throw .officialJournalC(String(string))
         }
-        return CELEX(sector: .officialJournalC, year: year, type: nil, number: String(parts[2]), suffix: nil)
+        return EU.CELEX(sector: .officialJournalC, year: year, type: nil, number: String(parts[2]), suffix: nil)
     }
 
-    private static func officialJournalCIssue(_ string: Substring) throws(CELEX.Error) -> CELEX {
+    private static func officialJournalCIssue(_ string: Substring) throws(EU.CELEX.Error) -> EU.CELEX {
         let yearText = string.dropFirst().prefix(4)
         var rest = string.dropFirst(5)
-        guard CELEX.isDigits(yearText, count: 4), let year = Int(yearText), rest.first == "/" else {
+        guard EU.CELEX.isDigits(yearText, count: 4), let year = Int(yearText), rest.first == "/" else {
             throw .officialJournalC(String(string))
         }
         rest = rest.dropFirst()
@@ -55,36 +56,36 @@ extension CELEX {
         guard parts.count == 2, Self.isIssue(parts[0]), Self.isIssueItem(parts[1]) else {
             throw .officialJournalC(String(string))
         }
-        return CELEX(
+        return EU.CELEX(
             sector: .officialJournalC,
             year: year,
             type: nil,
             number: String(rest),
-            suffix: corrigendum.map(CELEX.Suffix.corrigendum)
+            suffix: corrigendum.map(EU.CELEX.Suffix.corrigendum)
         )
     }
 
     private static func isIssue(_ text: Substring) -> Bool {
         let bytes = Array(text.utf8)
-        return (bytes.count == 3 || bytes.count == 4) && bytes[0..<3].allSatisfy(CELEX.isDigit)
-            && (bytes.count == 3 || CELEX.isUppercaseLetter(bytes[3]))
+        return (bytes.count == 3 || bytes.count == 4) && bytes[0..<3].allSatisfy(EU.CELEX.isDigit)
+            && (bytes.count == 3 || EU.CELEX.isUppercaseLetter(bytes[3]))
     }
 
     private static func isIssueItem(_ text: Substring) -> Bool {
         let bytes = Array(text.utf8)
         var index = 0
-        while index < bytes.count, CELEX.isDigit(bytes[index]) { index += 1 }
+        while index < bytes.count, EU.CELEX.isDigit(bytes[index]) { index += 1 }
         guard index <= 3 else { return false }
         if index == bytes.count { return true }
         return bytes.count == index + 4 && bytes[index] == UInt8(ascii: "(")
-            && bytes[(index + 1)..<(index + 3)].allSatisfy(CELEX.isDigit) && bytes[index + 3] == UInt8(ascii: ")")
+            && bytes[(index + 1)..<(index + 3)].allSatisfy(EU.CELEX.isDigit) && bytes[index + 3] == UInt8(ascii: ")")
     }
 
     private static func suffix(
         of body: inout Substring,
-        in sector: CELEX.Sector,
+        in sector: EU.CELEX.Sector,
         text: Substring
-    ) throws(CELEX.Error) -> CELEX.Suffix? {
+    ) throws(EU.CELEX.Error) -> EU.CELEX.Suffix? {
         let corrigendum = Self.corrigendum(of: body)
         switch sector {
         case .consolidatedTexts:
@@ -103,12 +104,12 @@ extension CELEX {
                 throw .corrigendum(String(text), sector: sector)
             }
             let parts = body.split(separator: "_", omittingEmptySubsequences: false)
-            guard parts.count == 2, parts[0].utf8.count > 3, !parts[1].isEmpty, parts[1].utf8.allSatisfy(CELEX.isDigit)
+            guard parts.count == 2, parts[0].utf8.count > 3, !parts[1].isEmpty, parts[1].utf8.allSatisfy(EU.CELEX.isDigit)
             else {
                 throw .transposition(String(text))
             }
             let countryCode = parts[0].suffix(3)
-            guard countryCode.utf8.allSatisfy(CELEX.isUppercaseLetter) else {
+            guard countryCode.utf8.allSatisfy(EU.CELEX.isUppercaseLetter) else {
                 throw .transposition(String(text))
             }
             let country: ISO.`3166`.Alpha3
@@ -135,54 +136,54 @@ extension CELEX {
             return nil
         }
         let digits = tail.dropFirst(2).dropLast()
-        guard CELEX.isDigits(digits, count: 2), let sequence = Int(digits), sequence > 0 else {
+        guard EU.CELEX.isDigits(digits, count: 2), let sequence = Int(digits), sequence > 0 else {
             return nil
         }
         return sequence
     }
 
-    private static func isValid(number: Substring, in sector: CELEX.Sector) -> Bool {
+    private static func isValid(number: Substring, in sector: EU.CELEX.Sector) -> Bool {
         let bytes = Array(number.utf8)
         switch sector {
         case .treaties:
-            return bytes.allSatisfy(CELEX.isNumberCharacter)
+            return bytes.allSatisfy(EU.CELEX.isNumberCharacter)
 
         case .nationalTranspositionMeasures:
-            return bytes.count == 4 && bytes.allSatisfy(CELEX.isDigit)
+            return bytes.count == 4 && bytes.allSatisfy(EU.CELEX.isDigit)
 
         case .nationalCaseLaw:
-            return bytes.count == 8 && bytes[0..<4].allSatisfy(CELEX.isDigit) && bytes[4] == UInt8(ascii: "(")
-                && bytes[5..<7].allSatisfy(CELEX.isDigit) && bytes[7] == UInt8(ascii: ")")
+            return bytes.count == 8 && bytes[0..<4].allSatisfy(EU.CELEX.isDigit) && bytes[4] == UInt8(ascii: "(")
+                && bytes[5..<7].allSatisfy(EU.CELEX.isDigit) && bytes[7] == UInt8(ascii: ")")
 
         default:
             var index = bytes.startIndex
-            while index < bytes.endIndex, CELEX.isDigit(bytes[index]) { index += 1 }
+            while index < bytes.endIndex, EU.CELEX.isDigit(bytes[index]) { index += 1 }
             guard index > bytes.startIndex else { return false }
             if index < bytes.endIndex, bytes[index] == UInt8(ascii: "(") {
                 let start = index + 1
                 var end = start
-                while end < bytes.endIndex, CELEX.isDigit(bytes[end]) { end += 1 }
+                while end < bytes.endIndex, EU.CELEX.isDigit(bytes[end]) { end += 1 }
                 guard (2...3).contains(end - start), end < bytes.endIndex, bytes[end] == UInt8(ascii: ")") else {
                     return false
                 }
                 index = end + 1
             }
-            if index < bytes.endIndex, CELEX.isUppercaseLetter(bytes[index]) {
+            if index < bytes.endIndex, EU.CELEX.isUppercaseLetter(bytes[index]) {
                 index += 1
-                while index < bytes.endIndex, CELEX.isDigit(bytes[index]) { index += 1 }
+                while index < bytes.endIndex, EU.CELEX.isDigit(bytes[index]) { index += 1 }
             }
             return index == bytes.endIndex
         }
     }
 }
 
-extension CELEX: CustomStringConvertible {
+extension EU.CELEX: CustomStringConvertible {
 
     public var description: String {
         guard let type else {
-            let year = CELEX.digits(year, count: 4)
+            let year = EU.CELEX.digits(year, count: 4)
             return number.contains("/") ? "C" + year + "/" + number + (suffix?.text ?? "") : "C/" + year + "/" + number
         }
-        return sector.code + CELEX.digits(year, count: 4) + type.code + number + (suffix?.text ?? "")
+        return sector.code + EU.CELEX.digits(year, count: 4) + type.code + number + (suffix?.text ?? "")
     }
 }

@@ -1,4 +1,5 @@
-extension CELEX {
+public import EU
+extension EU.CELEX {
 
     internal static func isDigit(_ byte: UInt8) -> Bool {
         (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(byte)

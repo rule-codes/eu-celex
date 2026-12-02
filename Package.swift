@@ -15,6 +15,7 @@ let package = Package(
         .library(name: "EU CELEX", targets: ["EU CELEX"])
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/eu", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-3166", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-8601", branch: "main"),
     ],
@@ -22,6 +23,7 @@ let package = Package(
         .target(
             name: "EU CELEX",
             dependencies: [
+                .product(name: "EU", package: "eu"),
                 .product(name: "ISO 3166", package: "iso-3166"),
                 .product(name: "ISO 8601", package: "iso-8601"),
             ]
@@ -29,7 +31,9 @@ let package = Package(
         .testTarget(
             name: "EU CELEX Tests",
             dependencies: [
-                .target(name: "EU CELEX")
+                .product(name: "ISO 8601", package: "iso-8601"),
+                .product(name: "ISO 3166", package: "iso-3166"),
+                .target(name: "EU CELEX"),
             ]
         ),
     ],

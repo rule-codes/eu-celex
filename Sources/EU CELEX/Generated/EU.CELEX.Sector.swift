@@ -1,4 +1,5 @@
-extension CELEX {
+public import EU
+extension EU.CELEX {
 
     public enum Sector: Sendable, Hashable, CaseIterable {
 
@@ -28,7 +29,7 @@ extension CELEX {
     }
 }
 
-extension CELEX.Sector {
+extension EU.CELEX.Sector {
 
     public var code: String {
         switch self {

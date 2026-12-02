@@ -1,4 +1,5 @@
-extension CELEX {
+public import EU
+extension EU.CELEX {
 
     public enum Error: Swift::Error, Sendable, Equatable {
 
@@ -14,9 +15,9 @@ extension CELEX {
 
         case transposition(String)
 
-        case corrigendum(String, sector: CELEX.Sector)
+        case corrigendum(String, sector: EU.CELEX.Sector)
 
-        case descriptor(String, sector: CELEX.Sector)
+        case descriptor(String, sector: EU.CELEX.Sector)
 
         case number(String)
     }
