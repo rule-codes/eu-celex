@@ -1,4 +1,4 @@
-public import EU
+internal import EU
 extension EU.CELEX {
 
     internal static func isDigit(_ byte: UInt8) -> Bool {

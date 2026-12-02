@@ -1,4 +1,4 @@
-public import EU
+internal import EU
 extension EU.CELEX.Descriptor {
 
     internal static let bySector: [EU.CELEX.Sector: [String: EU.CELEX.Descriptor]] = {
