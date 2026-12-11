@@ -1,7 +1,7 @@
 public import EU
 extension EU.CELEX {
 
-    public enum Descriptor: Sendable, Hashable, CaseIterable {
+    @frozen public enum Descriptor: Sendable, Hashable, CaseIterable {
 
         case ecscTreaty
 
