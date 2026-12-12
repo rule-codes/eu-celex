@@ -9,34 +9,47 @@ extension EU.CELEX.Descriptor {
         return table
     }()
 
-    internal static func sectors(describing sector: EU.CELEX.Sector) -> [EU.CELEX.Sector] {
-        switch sector {
-        case .consolidatedTexts:
-            [.legislation, .preparatoryDocuments, .internationalAgreements, .complementaryLegislation, .caseLaw, .treaties]
-
-        case .nationalTranspositionMeasures:
-            [.legislation]
-
-        default:
-            [sector]
-        }
-    }
+    private static let consolidatedSectors: [EU.CELEX.Sector] = [
+        .legislation, .preparatoryDocuments, .internationalAgreements, .complementaryLegislation, .caseLaw, .treaties,
+    ]
 
     internal static func split(
         _ body: Substring,
         in sector: EU.CELEX.Sector
     ) -> (descriptor: EU.CELEX.Descriptor, number: Substring)? {
-        for candidate in sectors(describing: sector) {
-            let table = bySector[candidate] ?? [:]
-            for length in [3, 2, 1] where body.utf8.count > length || (candidate == .treaties && body.utf8.count == length) {
-                let code = body.prefix(length)
-                guard code.utf8.allSatisfy(EU.CELEX.isUppercaseLetter), let descriptor = table[String(code)] else {
-                    continue
+        switch sector {
+        case .consolidatedTexts:
+            for candidate in consolidatedSectors {
+                if let match = split(body, described: candidate) {
+                    return match
                 }
-                let number = body.dropFirst(length)
-                if candidate == .treaties || number.utf8.first.map(EU.CELEX.isDigit) == true {
-                    return (descriptor, number)
-                }
+            }
+            return nil
+
+        case .nationalTranspositionMeasures:
+            return split(body, described: .legislation)
+
+        default:
+            return split(body, described: sector)
+        }
+    }
+
+    private static func split(
+        _ body: Substring,
+        described candidate: EU.CELEX.Sector
+    ) -> (descriptor: EU.CELEX.Descriptor, number: Substring)? {
+        guard let table = bySector[candidate] else {
+            return nil
+        }
+        for length in stride(from: 3, through: 1, by: -1)
+        where body.utf8.count > length || (candidate == .treaties && body.utf8.count == length) {
+            let code = body.prefix(length)
+            guard code.utf8.allSatisfy(EU.CELEX.isUppercaseLetter), let descriptor = table[String(code)] else {
+                continue
+            }
+            let number = body.dropFirst(length)
+            if candidate == .treaties || number.utf8.first.map(EU.CELEX.isDigit) == true {
+                return (descriptor, number)
             }
         }
         return nil

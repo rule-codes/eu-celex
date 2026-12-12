@@ -143,7 +143,7 @@ extension EU.CELEX {
     }
 
     private static func isValid(number: Substring, in sector: EU.CELEX.Sector) -> Bool {
-        let bytes = Array(number.utf8)
+        let bytes = number.utf8
         switch sector {
         case .treaties:
             return bytes.allSatisfy(EU.CELEX.isNumberCharacter)
@@ -152,27 +152,29 @@ extension EU.CELEX {
             return bytes.count == 4 && bytes.allSatisfy(EU.CELEX.isDigit)
 
         case .nationalCaseLaw:
-            return bytes.count == 8 && bytes[0..<4].allSatisfy(EU.CELEX.isDigit) && bytes[4] == UInt8(ascii: "(")
-                && bytes[5..<7].allSatisfy(EU.CELEX.isDigit) && bytes[7] == UInt8(ascii: ")")
+            return bytes.count == 8 && bytes.prefix(4).allSatisfy(EU.CELEX.isDigit)
+                && bytes.dropFirst(4).first == UInt8(ascii: "(")
+                && bytes.dropFirst(5).prefix(2).allSatisfy(EU.CELEX.isDigit) && bytes.last == UInt8(ascii: ")")
 
         default:
-            var index = bytes.startIndex
-            while index < bytes.endIndex, EU.CELEX.isDigit(bytes[index]) { index += 1 }
-            guard index > bytes.startIndex else { return false }
-            if index < bytes.endIndex, bytes[index] == UInt8(ascii: "(") {
-                let start = index + 1
-                var end = start
-                while end < bytes.endIndex, EU.CELEX.isDigit(bytes[end]) { end += 1 }
-                guard (2...3).contains(end - start), end < bytes.endIndex, bytes[end] == UInt8(ascii: ")") else {
+            var rest = bytes[...]
+            let digits = rest.prefix(while: EU.CELEX.isDigit).count
+            guard digits > 0 else { return false }
+            rest = rest.dropFirst(digits)
+            if rest.first == UInt8(ascii: "(") {
+                rest = rest.dropFirst()
+                let year = rest.prefix(while: EU.CELEX.isDigit).count
+                rest = rest.dropFirst(year)
+                guard (2...3).contains(year), rest.first == UInt8(ascii: ")") else {
                     return false
                 }
-                index = end + 1
+                rest = rest.dropFirst()
             }
-            if index < bytes.endIndex, EU.CELEX.isUppercaseLetter(bytes[index]) {
-                index += 1
-                while index < bytes.endIndex, EU.CELEX.isDigit(bytes[index]) { index += 1 }
+            if let letter = rest.first, EU.CELEX.isUppercaseLetter(letter) {
+                rest = rest.dropFirst()
+                rest = rest.dropFirst(rest.prefix(while: EU.CELEX.isDigit).count)
             }
-            return index == bytes.endIndex
+            return rest.isEmpty
         }
     }
 }
