@@ -1,7 +1,7 @@
 public import EU
 extension EU.CELEX {
 
-    @frozen public enum Sector: Sendable, Hashable, CaseIterable {
+    @frozen public enum Sector: Hashable, CaseIterable {
 
         case consolidatedTexts
 

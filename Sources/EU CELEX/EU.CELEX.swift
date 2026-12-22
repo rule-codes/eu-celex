@@ -1,6 +1,6 @@
 public import EU
 extension EU {
-    @frozen public struct CELEX: Sendable, Hashable {
+    @frozen public struct CELEX: Hashable {
 
         public let sector: EU.CELEX.Sector
 

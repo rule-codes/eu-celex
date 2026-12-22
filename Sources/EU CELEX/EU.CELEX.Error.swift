@@ -1,7 +1,7 @@
 public import EU
 extension EU.CELEX {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case empty
 
@@ -22,3 +22,5 @@ extension EU.CELEX {
         case number(String)
     }
 }
+
+extension EU.CELEX.Error: Swift.Hashable {}

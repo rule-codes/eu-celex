@@ -4,7 +4,7 @@ public import ISO_8601
 
 extension EU.CELEX {
 
-    @frozen public enum Suffix: Sendable, Hashable {
+    @frozen public enum Suffix: Hashable {
 
         case corrigendum(Int)
 
