@@ -157,7 +157,7 @@ extension EU.CELEX {
                 && bytes.dropFirst(5).prefix(2).allSatisfy(EU.CELEX.isDigit) && bytes.last == UInt8(ascii: ")")
 
         default:
-            var rest = bytes[...]
+            var rest = bytes
             let digits = rest.prefix(while: EU.CELEX.isDigit).count
             guard digits > 0 else { return false }
             rest = rest.dropFirst(digits)

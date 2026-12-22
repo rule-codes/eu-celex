@@ -161,6 +161,13 @@ extension `EU.CELEX Tests`.Test.`Edge Case` {
     }
 
     @Test
+    func `a treaty's number is capitals, digits, slashes, parentheses and dots`() throws {
+        #expect(try EU.CELEX("12016E/PRO(1.2)").number == "/PRO(1.2)")
+        #expect(throws: EU.CELEX.Error.number("/pro")) { try EU.CELEX("12016E/pro") }
+        #expect(throws: EU.CELEX.Error.number("/TXT-1")) { try EU.CELEX("12016E/TXT-1") }
+    }
+
+    @Test
     func `sectors 0 and 7 have no corrigenda`() {
         #expect(throws: EU.CELEX.Error.corrigendum("02016R0679R(01)-20160504", sector: .consolidatedTexts)) {
             try EU.CELEX("02016R0679R(01)-20160504")
