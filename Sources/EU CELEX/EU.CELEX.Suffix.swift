@@ -1,6 +1,6 @@
 public import EU
-public import ISO_3166
-public import ISO_8601
+public import ISO_3166_1
+public import ISO_8601_1
 
 extension EU.CELEX {
 
@@ -8,9 +8,9 @@ extension EU.CELEX {
 
         case corrigendum(Int)
 
-        case consolidated(ISO.`8601`.CalendarDate)
+        case consolidated(ISO.`8601`.`1`.CalendarDate)
 
-        case transposition(country: ISO.`3166`.Alpha3, number: String)
+        case transposition(country: ISO.`3166`.`1`.Alpha3, number: String)
     }
 }
 

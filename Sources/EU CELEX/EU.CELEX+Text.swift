@@ -1,6 +1,6 @@
 public import EU
-import ISO_3166
-import ISO_8601
+import ISO_3166_1
+import ISO_8601_1
 
 extension EU.CELEX {
 
@@ -90,7 +90,7 @@ extension EU.CELEX {
         switch sector {
         case .consolidatedTexts:
             let parts = body.split(separator: "-", omittingEmptySubsequences: false)
-            guard parts.count == 2, let date = ISO.`8601`.CalendarDate(basic: parts[1]) else {
+            guard parts.count == 2, let date = ISO.`8601`.`1`.CalendarDate(basic: parts[1]) else {
                 throw .consolidation(String(text))
             }
             guard Self.corrigendum(of: parts[0]) == nil else {
@@ -112,9 +112,9 @@ extension EU.CELEX {
             guard countryCode.utf8.allSatisfy(EU.CELEX.isUppercaseLetter) else {
                 throw .transposition(String(text))
             }
-            let country: ISO.`3166`.Alpha3
-            do throws(ISO.`3166`.Alpha3.Error) {
-                country = try ISO.`3166`.Alpha3(countryCode)
+            let country: ISO.`3166`.`1`.Alpha3
+            do throws(ISO.`3166`.`1`.Alpha3.Error) {
+                country = try ISO.`3166`.`1`.Alpha3(countryCode)
             } catch {
                 throw .transposition(String(text))
             }

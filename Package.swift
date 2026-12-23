@@ -16,23 +16,23 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/eu", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-3166", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-8601", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-3166-1", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8601-1", branch: "main"),
     ],
     targets: [
         .target(
             name: "EU CELEX",
             dependencies: [
                 .product(name: "EU", package: "eu"),
-                .product(name: "ISO 3166", package: "iso-3166"),
-                .product(name: "ISO 8601", package: "iso-8601"),
+                .product(name: "ISO 3166-1", package: "iso-3166-1"),
+                .product(name: "ISO 8601-1", package: "iso-8601-1"),
             ]
         ),
         .testTarget(
             name: "EU CELEX Tests",
             dependencies: [
-                .product(name: "ISO 8601", package: "iso-8601"),
-                .product(name: "ISO 3166", package: "iso-3166"),
+                .product(name: "ISO 8601-1", package: "iso-8601-1"),
+                .product(name: "ISO 3166-1", package: "iso-3166-1"),
                 .target(name: "EU CELEX"),
             ]
         ),

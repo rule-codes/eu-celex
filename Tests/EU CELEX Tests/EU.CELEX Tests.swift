@@ -1,6 +1,6 @@
 import EU_CELEX
-import ISO_3166
-import ISO_8601
+import ISO_3166_1
+import ISO_8601_1
 import Testing
 
 enum `EU.CELEX Tests` {}
@@ -55,7 +55,7 @@ extension `EU.CELEX Tests`.Test.Unit {
         let consolidated = try EU.CELEX("02016R0679-20160504")
         #expect(consolidated.sector == .consolidatedTexts)
         #expect(consolidated.type == .regulation)
-        #expect(consolidated.suffix == .consolidated(try ISO.`8601`.CalendarDate(year: 2016, month: 5, day: 4)))
+        #expect(consolidated.suffix == .consolidated(try ISO.`8601`.`1`.CalendarDate(year: 2016, month: 5, day: 4)))
     }
 
     @Test
