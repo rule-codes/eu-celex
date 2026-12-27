@@ -66,19 +66,17 @@ extension EU.CELEX {
     }
 
     private static func isIssue(_ text: Substring) -> Bool {
-        let bytes = Array(text.utf8)
-        return (bytes.count == 3 || bytes.count == 4) && bytes[0..<3].allSatisfy(EU.CELEX.isDigit)
-            && (bytes.count == 3 || EU.CELEX.isUppercaseLetter(bytes[3]))
+        let letter = text.utf8.dropFirst(3)
+        return text.utf8.count >= 3 && text.utf8.prefix(3).allSatisfy(EU.CELEX.isDigit)
+            && letter.count <= 1 && letter.allSatisfy(EU.CELEX.isUppercaseLetter)
     }
 
     private static func isIssueItem(_ text: Substring) -> Bool {
-        let bytes = Array(text.utf8)
-        var index = 0
-        while index < bytes.count, EU.CELEX.isDigit(bytes[index]) { index += 1 }
-        guard index <= 3 else { return false }
-        if index == bytes.count { return true }
-        return bytes.count == index + 4 && bytes[index] == UInt8(ascii: "(")
-            && bytes[(index + 1)..<(index + 3)].allSatisfy(EU.CELEX.isDigit) && bytes[index + 3] == UInt8(ascii: ")")
+        let split = text.utf8.drop(while: EU.CELEX.isDigit)
+        guard text.utf8.count - split.count <= 3 else { return false }
+        return split.isEmpty
+            || split.count == 4 && split.first == UInt8(ascii: "(")
+                && split.dropFirst().prefix(2).allSatisfy(EU.CELEX.isDigit) && split.last == UInt8(ascii: ")")
     }
 
     private static func suffix(
@@ -157,10 +155,7 @@ extension EU.CELEX {
                 && bytes.dropFirst(5).prefix(2).allSatisfy(EU.CELEX.isDigit) && bytes.last == UInt8(ascii: ")")
 
         default:
-            var rest = bytes
-            let digits = rest.prefix(while: EU.CELEX.isDigit).count
-            guard digits > 0 else { return false }
-            rest = rest.dropFirst(digits)
+            var rest = bytes.drop(while: EU.CELEX.isDigit)
             if rest.first == UInt8(ascii: "(") {
                 rest = rest.dropFirst()
                 let year = rest.prefix(while: EU.CELEX.isDigit).count

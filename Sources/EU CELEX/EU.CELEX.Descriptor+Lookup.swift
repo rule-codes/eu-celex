@@ -38,13 +38,11 @@ extension EU.CELEX.Descriptor {
         _ body: Substring,
         described candidate: EU.CELEX.Sector
     ) -> (descriptor: EU.CELEX.Descriptor, number: Substring)? {
-        guard let table = bySector[candidate] else {
-            return nil
-        }
-        for length in stride(from: 3, through: 1, by: -1)
-        where body.utf8.count > length || (candidate == .treaties && body.utf8.count == length) {
+        let table = bySector[candidate]
+        for missing in 0...2 {
+            let length = 3 - missing
             let code = body.prefix(length)
-            guard code.utf8.allSatisfy(EU.CELEX.isUppercaseLetter), let descriptor = table[String(code)] else {
+            guard code.utf8.allSatisfy(EU.CELEX.isUppercaseLetter), let descriptor = table?[String(code)] else {
                 continue
             }
             let number = body.dropFirst(length)

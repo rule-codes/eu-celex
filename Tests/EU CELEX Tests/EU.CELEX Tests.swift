@@ -144,18 +144,41 @@ extension `EU.CELEX Tests`.Test.`Edge Case` {
         #expect(throws: EU.CELEX.Error.officialJournalC("C2009")) { try EU.CELEX("C2009") }
     }
 
+    @Test(arguments: [
+        "C2009//04", "C2009/0/04", "C2009/09/04", "C2009/0A7/04", "C2009/097a/04", "C2009/0971/04", "C2009/097AB/04",
+        "C2009/097/(", "C2009/097/(1)", "C2009/097/(123)", "C2009/097/(1A)", "C2009/097/(01", "C2009/097/01(01)2",
+        "C2009/097/01[01)", "C2009/097/01(01]", "C2009/097/A", "C2009/097/1234(01)",
+    ])
+    func `a sector C issue is three digits and a letter, its item three digits and a split at most`(text: String) {
+        #expect(throws: EU.CELEX.Error.officialJournalC(text)) { try EU.CELEX(text) }
+    }
+
+    @Test
+    func `digits and capitals end at the characters beside them`() throws {
+        #expect(try EU.CELEX("12016E/09AZ").number == "/09AZ")
+        for neighbour in [":", "@", "["] {
+            #expect(throws: EU.CELEX.Error.number("/" + neighbour)) { try EU.CELEX("12016E/" + neighbour) }
+        }
+        #expect(throws: EU.CELEX.Error.year("200/")) { try EU.CELEX("3200/R0261") }
+    }
+
     @Test
     func `a descriptor must be in its sector's table`() {
         #expect(throws: EU.CELEX.Error.descriptor("Z0261", sector: .legislation)) { try EU.CELEX("32004Z0261") }
         #expect(throws: EU.CELEX.Error.descriptor("r0261", sector: .legislation)) { try EU.CELEX("32004r0261") }
         #expect(throws: EU.CELEX.Error.descriptor("R", sector: .legislation)) { try EU.CELEX("32004R") }
         #expect(throws: EU.CELEX.Error.descriptor("ZZ0607(01)", sector: .nationalCaseLaw)) { try EU.CELEX("82016ZZ0607(01)") }
+        #expect(throws: EU.CELEX.Error.descriptor("ZZ0679", sector: .consolidatedTexts)) { try EU.CELEX("02016ZZ0679-20160504") }
+        #expect(throws: EU.CELEX.Error.descriptor("R(01)5", sector: .legislation)) { try EU.CELEX("32004R(01)5") }
     }
 
     @Test
     func `a number outside the treaties is digits with an optional split and letter`() {
         #expect(throws: EU.CELEX.Error.number("0261R(00)")) { try EU.CELEX("32004R0261R(00)") }
         #expect(throws: EU.CELEX.Error.number("0261/TXT")) { try EU.CELEX("32004R0261/TXT") }
+        #expect(throws: EU.CELEX.Error.number("0261(1)")) { try EU.CELEX("32004R0261(1)") }
+        #expect(throws: EU.CELEX.Error.number("0261(1234)")) { try EU.CELEX("32004R0261(1234)") }
+        #expect(throws: EU.CELEX.Error.number("0261(01")) { try EU.CELEX("32004R0261(01") }
         #expect(throws: EU.CELEX.Error.number("0607")) { try EU.CELEX("82016DE0607") }
         #expect(throws: EU.CELEX.Error.number("261 ")) { try EU.CELEX("32004R261 ") }
     }
@@ -186,6 +209,7 @@ extension `EU.CELEX Tests`.Test.`Edge Case` {
     @Test
     func `a transposition measure needs an ISO 3166 alpha-3 country and a number`() {
         #expect(throws: EU.CELEX.Error.transposition("72015L2366XYZ_279843")) { try EU.CELEX("72015L2366XYZ_279843") }
+        #expect(throws: EU.CELEX.Error.transposition("72015L2366hrv_279843")) { try EU.CELEX("72015L2366hrv_279843") }
         #expect(throws: EU.CELEX.Error.transposition("72015L2366HRV_")) { try EU.CELEX("72015L2366HRV_") }
         #expect(throws: EU.CELEX.Error.transposition("72015L2366HRV")) { try EU.CELEX("72015L2366HRV") }
         #expect(throws: EU.CELEX.Error.descriptor("Z2366", sector: .nationalTranspositionMeasures)) {

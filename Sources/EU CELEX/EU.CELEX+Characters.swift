@@ -2,11 +2,11 @@ internal import EU
 extension EU.CELEX {
 
     internal static func isDigit(_ byte: UInt8) -> Bool {
-        (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(byte)
+        byte >= UInt8(ascii: "0") && byte <= UInt8(ascii: "9")
     }
 
     internal static func isUppercaseLetter(_ byte: UInt8) -> Bool {
-        (UInt8(ascii: "A")...UInt8(ascii: "Z")).contains(byte)
+        byte >= UInt8(ascii: "A") && byte <= UInt8(ascii: "Z")
     }
 
     internal static func isNumberCharacter(_ byte: UInt8) -> Bool {
